@@ -75,7 +75,7 @@
         },
         "templateId": {
           "type": "string",
-          "description": "UUID of related template",
+          "description": "UUID of related template, required unless format is None",
           "$ref": "raml-util/schemas/uuid.schema"
         },
         "format": {
@@ -84,7 +84,8 @@
           "enum": [
             "Email",
             "SMS",
-            "Print"
+            "Print",
+            "None"
           ]
         },
         "sendInRealTime": {
@@ -95,7 +96,6 @@
       "additionalProperties": false,
       "required": [
         "timing",
-        "templateId",
         "format"
       ]
     },

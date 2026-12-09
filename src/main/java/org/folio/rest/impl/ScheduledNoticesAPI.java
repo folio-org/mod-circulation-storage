@@ -23,11 +23,14 @@ import org.folio.cql2pgjson.exception.FieldException;
 import org.folio.cql2pgjson.exception.QueryValidationException;
 import org.folio.rest.RestVerticle;
 import org.folio.rest.annotations.Validate;
+import org.folio.rest.jaxrs.model.Errors;
+import org.folio.rest.jaxrs.model.NoticeConfig;
 import org.folio.rest.jaxrs.model.ScheduledNotice;
 import org.folio.rest.jaxrs.model.ScheduledNotices;
 import org.folio.rest.jaxrs.resource.ScheduledNoticeStorage;
 import org.folio.rest.persist.PgUtil;
 import org.folio.rest.persist.PostgresClient;
+import org.folio.rest.tools.utils.ValidationHelper;
 
 public class ScheduledNoticesAPI implements ScheduledNoticeStorage {
 
@@ -69,6 +72,13 @@ public class ScheduledNoticesAPI implements ScheduledNoticeStorage {
     Handler<AsyncResult<Response>> asyncResultHandler,
     Context vertxContext) {
 
+    Errors errors = validateTemplateId(entity);
+    if (errors != null) {
+      asyncResultHandler.handle(succeededFuture(
+        PostScheduledNoticeStorageScheduledNoticesResponse.respond422WithApplicationJson(errors)));
+      return;
+    }
+
     PgUtil.post(SCHEDULED_NOTICE_TABLE, entity, okapiHeaders, vertxContext,
       PostScheduledNoticeStorageScheduledNoticesResponse.class, asyncResultHandler);
   }
@@ -100,9 +110,29 @@ public class ScheduledNoticesAPI implements ScheduledNoticeStorage {
     ScheduledNotice entity, Map<String, String> okapiHeaders,
     Handler<AsyncResult<Response>> asyncResultHandler, Context vertxContext) {
 
+    Errors errors = validateTemplateId(entity);
+    if (errors != null) {
+      asyncResultHandler.handle(succeededFuture(
+        PutScheduledNoticeStorageScheduledNoticesByScheduledNoticeIdResponse.respond422WithApplicationJson(errors)));
+      return;
+    }
+
     PgUtil.put(SCHEDULED_NOTICE_TABLE, entity, scheduledNoticeId, okapiHeaders, vertxContext,
       PutScheduledNoticeStorageScheduledNoticesByScheduledNoticeIdResponse.class, asyncResultHandler);
 
+  }
+
+  /**
+   * A notice with format NONE is not sent, so it needs no template.
+   * All other formats still require a template.
+   */
+  private static Errors validateTemplateId(ScheduledNotice notice) {
+    NoticeConfig config = notice.getNoticeConfig();
+    if (config.getFormat() != NoticeConfig.Format.NONE && StringUtils.isBlank(config.getTemplateId())) {
+      return ValidationHelper.createValidationErrorMessage("noticeConfig.templateId", null,
+        "templateId is required unless format is None");
+    }
+    return null;
   }
 
   private Future<String> cqlToSqlDeleteQuery(String cql, String tenant) {

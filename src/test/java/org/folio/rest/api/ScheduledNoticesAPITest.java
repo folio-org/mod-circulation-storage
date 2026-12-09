@@ -7,8 +7,10 @@ import static org.folio.rest.jaxrs.model.NoticeConfig.Timing.UPON_AT;
 import static org.folio.rest.support.clients.CqlQuery.exactMatch;
 import static org.folio.rest.support.clients.CqlQuery.lessThen;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.core.Is.is;
 import static org.joda.time.DateTimeZone.UTC;
 
@@ -250,6 +252,91 @@ class ScheduledNoticesAPITest extends ApiTests {
   }
 
   @Test
+  void canCreateReminderNoticeWithFormatNoneWithoutTemplateId() throws MalformedURLException,
+    InterruptedException, ExecutionException, TimeoutException {
+
+    JsonObject noticeConfig = new JsonObject()
+      .put("timing", "After")
+      .put("format", "None")
+      .put("sendInRealTime", true);
+
+    JsonResponse response = postScheduledNotice(new JsonObject()
+      .put("nextRunTime", new DateTime(UTC).toString())
+      .put("triggeringEvent", "Due date - with reminder fee")
+      .put("noticeConfig", noticeConfig));
+
+    assertThat(response.getStatusCode(), is(201));
+
+    JsonObject createdConfig = getById(scheduledNoticesStorageUrl(
+      "/scheduled-notices/" + response.getJson().getString("id")))
+      .getJsonObject("noticeConfig");
+
+    assertThat(createdConfig.getString("format"), is("None"));
+    assertThat(createdConfig.containsKey("templateId"), is(false));
+  }
+
+  @Test
+  void canUpdateReminderNoticeToFormatNoneWithoutTemplateId() throws MalformedURLException,
+    InterruptedException, ExecutionException, TimeoutException {
+
+    String noticeId = createScheduledNotice(NoticeConfig.Timing.AFTER, null,
+      UUID.randomUUID().toString(), EMAIL).getId();
+
+    ScheduledNotice noticeWithFormatNone = new ScheduledNotice()
+      .withNextRunTime(new Date())
+      .withTriggeringEvent(ScheduledNotice.TriggeringEvent.DUE_DATE_WITH_REMINDER_FEE)
+      .withNoticeConfig(new NoticeConfig()
+        .withTiming(NoticeConfig.Timing.AFTER)
+        .withFormat(NoticeConfig.Format.NONE));
+
+    JsonResponse response = putScheduledNotice(noticeId, noticeWithFormatNone);
+
+    assertThat(response.getStatusCode(), is(204));
+
+    NoticeConfig updatedConfig = getById(scheduledNoticesStorageUrl("/scheduled-notices/" + noticeId))
+      .mapTo(ScheduledNotice.class).getNoticeConfig();
+
+    assertThat(updatedConfig.getFormat(), is(NoticeConfig.Format.NONE));
+    assertThat(updatedConfig.getTemplateId(), is(nullValue()));
+  }
+
+  @Test
+  void cannotCreateScheduledNoticeWithoutTemplateIdUnlessFormatIsNone() throws MalformedURLException,
+    InterruptedException, ExecutionException, TimeoutException {
+
+    JsonObject noticeConfig = new JsonObject()
+      .put("timing", "Upon At")
+      .put("format", "Email");
+
+    JsonResponse response = postScheduledNotice(new JsonObject()
+      .put("nextRunTime", new DateTime(UTC).toString())
+      .put("triggeringEvent", "Request expiration")
+      .put("noticeConfig", noticeConfig));
+
+    assertThat(response.getStatusCode(), is(422));
+    assertThat(response.getBody(), containsString("templateId is required unless format is None"));
+  }
+
+  @Test
+  void cannotUpdateScheduledNoticeWithoutTemplateIdUnlessFormatIsNone() throws MalformedURLException,
+    InterruptedException, ExecutionException, TimeoutException {
+
+    String noticeId = createScheduledNotice(NoticeConfig.Timing.AFTER, null,
+      UUID.randomUUID().toString(), EMAIL).getId();
+
+    ScheduledNotice noticeWithoutTemplate = new ScheduledNotice()
+      .withNextRunTime(new Date())
+      .withNoticeConfig(new NoticeConfig()
+        .withTiming(NoticeConfig.Timing.AFTER)
+        .withFormat(NoticeConfig.Format.PRINT));
+
+    JsonResponse response = putScheduledNotice(noticeId, noticeWithoutTemplate);
+
+    assertThat(response.getStatusCode(), is(422));
+    assertThat(response.getBody(), containsString("templateId is required unless format is None"));
+  }
+
+  @Test
   void canDeleteScheduledNoticeById() throws InterruptedException, MalformedURLException, TimeoutException,
     ExecutionException {
 
@@ -444,6 +531,17 @@ class ScheduledNoticesAPITest extends ApiTests {
       ResponseHandler.json(postCompleted));
 
     return postCompleted.get(5, TimeUnit.SECONDS);
+  }
+
+  private JsonResponse putScheduledNotice(String noticeId, ScheduledNotice notice)
+    throws MalformedURLException, InterruptedException, ExecutionException, TimeoutException {
+
+    CompletableFuture<JsonResponse> putCompleted = new CompletableFuture<>();
+
+    client.put(scheduledNoticesStorageUrl("/scheduled-notices/" + noticeId),
+      JsonObject.mapFrom(notice), TENANT_ID, ResponseHandler.json(putCompleted));
+
+    return putCompleted.get(5, TimeUnit.SECONDS);
   }
 
   private ScheduledNotice createScheduledNotice(Date nextRunTime,
