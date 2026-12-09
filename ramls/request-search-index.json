@@ -9,15 +9,18 @@
       "properties": {
         "callNumber": {
           "type": "string",
-          "description": "Effective Call Number is an identifier assigned to an item or its holding and associated with the item."
+          "description": "Effective Call Number is an identifier assigned to an item or its holding and associated with the item.",
+          "x-fqm-essential": true
         },
         "prefix": {
           "type": "string",
-          "description": "Effective Call Number Prefix is the prefix of the identifier assigned to an item or its holding and associated with the item."
+          "description": "Effective Call Number Prefix is the prefix of the identifier assigned to an item or its holding and associated with the item.",
+          "x-fqm-essential": true
         },
         "suffix": {
           "type": "string",
-          "description": "Effective Call Number Suffix is the suffix of the identifier assigned to an item or its holding and associated with the item."
+          "description": "Effective Call Number Suffix is the suffix of the identifier assigned to an item or its holding and associated with the item.",
+          "x-fqm-essential": true
         }
       },
       "additionalProperties": false
@@ -28,7 +31,9 @@
     },
     "pickupServicePointName": {
       "description": "The name of the request pickup service point",
-      "type": "string"
+      "type": "string",
+      "x-fqm-visible-by-default": true,
+      "x-fqm-essential": true
     }
   },
   "additionalProperties": false
