@@ -7,17 +7,21 @@
       "description": "UUID of the request",
       "type": "string",
       "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
-      "x-fqm-visible-by-default": true
+      "x-fqm-essential": true
     },
     "requestLevel": {
       "description": "Level of the request - Item or Title",
       "type": "string",
-      "enum": ["Item", "Title"]
+      "enum": ["Item", "Title"],
+      "x-fqm-visible-by-default": true,
+      "x-fqm-essential": true
     },
     "requestType": {
       "description": "Whether the item should be held upon return, recalled or paged for",
       "type": "string",
-      "enum": ["Hold", "Recall", "Page"]
+      "enum": ["Hold", "Recall", "Page"],
+      "x-fqm-visible-by-default": true,
+      "x-fqm-essential": true
     },
     "ecsRequestPhase": {
       "description": "Stage in ECS request process, absence of this field means this is a single-tenant request",
@@ -27,11 +31,14 @@
     "requestDate": {
       "description": "Date the request was made",
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "x-fqm-visible-by-default": true,
+      "x-fqm-essential": true
     },
     "patronComments": {
       "description": "Comments made by the patron",
-      "type": "string"
+      "type": "string",
+      "x-fqm-essential": true
     },
     "requesterId": {
       "description": "ID of the requesting patron (user). Required for open requests, not required for closed requested (for anonymization).",
@@ -40,12 +47,15 @@
       "x-fqm-essential": true,
       "x-fqm-joins-to-raw": [
         { "targetId": "bb058933-cd06-4539-bd3a-6f248ff98ee2", "targetField": "id", "direction": "left", "type": "equality-cast-uuid" }
-      ]
+      ],
+      "x-fqm-visibility": "hidden"
     },
     "proxyUserId": {
       "description": "ID of the user representing a proxy for the patron",
       "type": "string",
-      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+      "x-fqm-visibility": "hidden",
+      "x-fqm-essential": true
     },
     "instanceId": {
       "description": "ID of the instance being requested",
@@ -63,7 +73,8 @@
       "x-fqm-essential": true,
       "x-fqm-joins-to-raw": [
         { "targetId": "30a5cfad-1868-4f46-86b9-a6ef67e2d9bf", "targetField": "id", "direction": "left", "type": "equality-cast-uuid" }
-      ]
+      ],
+      "x-fqm-visibility": "hidden"
     },
     "itemId": {
       "description": "ID of the item being requested",
@@ -72,7 +83,8 @@
       "x-fqm-essential": true,
       "x-fqm-joins-to-raw": [
         { "targetId": "372e025a-9444-473a-9ffd-fa0f63db1674", "targetField": "id", "direction": "left", "type": "equality-cast-uuid" }
-      ]
+      ],
+      "x-fqm-visibility": "hidden"
     },
     "status": {
       "description": "Status of the request",
@@ -86,7 +98,9 @@
         "Closed - Cancelled",
         "Closed - Unfilled",
         "Closed - Pickup expired"
-      ]
+      ],
+      "x-fqm-visible-by-default": true,
+      "x-fqm-essential": true
     },
     "cancellationReasonId": {
       "description": "The id of the relevant request reason",
@@ -95,12 +109,12 @@
       "x-fqm-essential": true,
       "x-fqm-joins-to": [
         { "targetModule": "mod-circulation-storage", "targetEntity": "cancellation_reason", "targetField": "id", "direction": "left", "type": "equality-cast-uuid" }
-      ]
+      ],
+      "x-fqm-visibility": "hidden"
     },
     "cancelledByUserId": {
       "description": "The id of the user that cancelled the request",
-      "type": "string",
-      "x-fqm-data-type": "rangedUUIDType"
+      "type": "string"
     },
     "cancellationAdditionalInformation": {
       "description": "Potential relevant information regarding a cancellation",
@@ -113,7 +127,8 @@
     },
     "position": {
       "description": "Position of the request in the unified request queue",
-      "type": "integer"
+      "type": "integer",
+      "x-fqm-essential": true
     },
     "instance": {
       "description": "Copy of some instance metadata (used for searching and sorting)",
@@ -121,7 +136,9 @@
       "properties": {
         "title": {
           "description": "title of the item",
-          "type": "string"
+          "type": "string",
+          "x-fqm-visible-by-default": true,
+          "x-fqm-essential": true
         },
         "identifiers": {
           "type": "array",
@@ -137,7 +154,8 @@
               "identifierTypeId": {
                 "type": "string",
                 "description": "UUID of resource identifier type (e.g. ISBN, ISSN, LCCN, CODEN, Locally defined identifiers)",
-                "$ref": "raml-util/schemas/uuid.schema"
+                "$ref": "raml-util/schemas/uuid.schema",
+                "x-fqm-visibility": "hidden"
               }
             },
             "additionalProperties": false,
@@ -155,25 +173,35 @@
       "properties": {
         "barcode": {
           "description": "barcode of the item",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "itemEffectiveLocationId": {
           "description": "Item's effective location",
           "type": "string",
-          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+          "x-fqm-visibility": "hidden",
+          "x-fqm-essential": true
         },
         "itemEffectiveLocationName": {
           "description": "Item's effective location name",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "retrievalServicePointId": {
           "description": "Item's location primary service point",
           "type": "string",
-          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+          "x-fqm-visibility": "hidden",
+          "x-fqm-essential": true,
+          "x-fqm-joins-to-raw": [
+            { "targetId": "1fdcc2e8-1ff8-4a99-b4ad-7d6bf564aec5", "targetField": "id", "direction": "left", "type": "equality-cast-uuid" }
+          ]
         },
         "retrievalServicePointName": {
           "description": "Item's location primary service point name",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         }
       },
       "additionalProperties": false
@@ -184,19 +212,26 @@
       "properties": {
         "firstName": {
           "description": "first name of the requesting patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-visible-by-default": true,
+          "x-fqm-essential": true
         },
         "lastName": {
           "description": "last name of the requesting patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-visible-by-default": true,
+          "x-fqm-essential": true
         },
         "middleName": {
           "description": "middle name of the requesting patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "barcode": {
           "description": "barcode of the requesting patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-visible-by-default": true,
+          "x-fqm-essential": true
         },
         "patronGroup" : {
           "description": "DEPRECATED, to be removed in subsequent major version",
@@ -211,19 +246,23 @@
       "properties": {
         "firstName": {
           "description": "first name of the proxy patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "lastName": {
           "description": "last name of the proxy patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "middleName": {
           "description": "middle name of the proxy patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "barcode": {
           "description": "barcode of the proxy patron",
-          "type": "string"
+          "type": "string",
+          "x-fqm-essential": true
         },
         "patronGroup": {
           "description": "DEPRECATED, to be removed in subsequent major version",
@@ -235,7 +274,9 @@
     "fulfillmentPreference": {
       "description": "How should the request be fulfilled (whether the item should be kept on the hold shelf for collection or delivered to the requester)",
       "type": "string",
-      "enum": ["Hold Shelf", "Delivery"]
+      "enum": ["Hold Shelf", "Delivery"],
+      "x-fqm-visible-by-default": true,
+      "x-fqm-essential": true
     },
     "deliveryAddressTypeId": {
       "description": "Deliver to the address of this type, for the requesting patron",
@@ -245,17 +286,24 @@
     "requestExpirationDate": {
       "description": "Date when the request expires",
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "x-fqm-essential": true
     },
     "holdShelfExpirationDate": {
       "description": "Date when an item returned to the hold shelf expires",
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "x-fqm-essential": true
     },
     "pickupServicePointId": {
       "description": "The ID of the Service Point where this request can be picked up",
       "type": "string",
-      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+      "pattern": "^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$",
+      "x-fqm-visibility": "hidden",
+      "x-fqm-essential": true,
+      "x-fqm-joins-to-raw": [
+        { "targetId": "1fdcc2e8-1ff8-4a99-b4ad-7d6bf564aec5", "targetField": "id", "direction": "left", "type": "equality-cast-uuid" }
+      ]
     },
     "metadata": {
       "description": "Metadata about creation and changes to requests, provided by the server (client should not provide)",
@@ -277,8 +325,7 @@
         },
         "requesterId": {
           "type": "string",
-          "description": "UUID of print slip requester.",
-          "x-fqm-data-type": "rangedUUIDType"
+          "description": "UUID of print slip requester."
         },
         "isPrinted": {
           "type": "boolean",

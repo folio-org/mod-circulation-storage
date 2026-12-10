@@ -68,11 +68,38 @@ schema = "./ramls/request.json"
 sort = ["id", "ASC"]
 permissions = ["circulation-storage.requests.collection.get"]
 includeJsonbField = true
-# deprecated patron-group snapshots (requester.patronGroup / proxy.patronGroup)
-fieldExclusions = ["requester_patron_group", "proxy_patron_group"]
+fieldExclusions = [
+  # deprecated patron-group snapshots (requester.patronGroup / proxy.patronGroup)
+  "requester_patron_group",
+  "proxy_patron_group",
+  # fields excluded by the approved Request field matrix (CIRCSTORE-686)
+  "ecs_request_phase",
+  "cancelled_by_user_id",
+  "delivery_address_type_id",
+  "print_details_print_count",
+  "print_details_requester_id",
+  "print_details_is_printed",
+  "print_details_print_event_date",
+  "awaiting_pickup_request_closed_date",
+  "search_index_shelving_order",
+  "is_dcb_re_request_cancellation",
+]
 
-# Essential flags and joins for this module's own top-level fields (requesterId, instanceId, holdingsRecordId,
-# itemId, cancellationReasonId) are annotated directly in ramls/request.json via x-fqm-* properties.
+# Visibility, essential flags and joins for this module's own fields are annotated directly in
+# ramls/request.json and ramls/request-search-index.json via x-fqm-* properties.
+# The audit user fields below come from the shared raml-util metadata schema, which we cannot annotate here.
+[entityTypes.fieldOverrides.metadata_created_by_user_id]
+x-fqm-visibility = "hidden"
+# f2615ea6... = simple_FOLIO_user
+x-fqm-joins-to-raw = [
+  { targetId = "f2615ea6-450b-425d-804d-6a495afd9308", targetField = "id", direction = "left", type = "equality-cast-uuid" },
+]
+
+[entityTypes.fieldOverrides.metadata_updated_by_user_id]
+x-fqm-visibility = "hidden"
+x-fqm-joins-to-raw = [
+  { targetId = "f2615ea6-450b-425d-804d-6a495afd9308", targetField = "id", direction = "left", type = "equality-cast-uuid" },
+]
 
 # ---------------------------------------------------------------------------
 # Cancellation reason (private / supporting) — joined from Request
@@ -85,4 +112,16 @@ schema = "./ramls/cancellation-reason.json"
 sort = ["id", "ASC"]
 permissions = ["circulation-storage.cancellation-reasons.collection.get"]
 includeJsonbField = true
-# essential fields (id, name) are annotated in ramls/cancellation-reason.json
+# only id and name are exposed (CIRCSTORE-686); essential fields are annotated in ramls/cancellation-reason.json
+fieldExclusions = [
+  "description",
+  "public_description",
+  "requires_additional_information",
+  "source",
+  "metadata_created_date",
+  "metadata_created_by_user_id",
+  "metadata_created_by_username",
+  "metadata_updated_date",
+  "metadata_updated_by_user_id",
+  "metadata_updated_by_username",
+]
