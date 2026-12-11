@@ -125,3 +125,8 @@ fieldExclusions = [
   "metadata_updated_by_user_id",
   "metadata_updated_by_username",
 ]
+
+# dropdown of available cancellation reason names when filtering Requests
+[entityTypes.fieldOverrides.name]
+x-fqm-id-column-name = "id"
+x-fqm-value-source-api = { path = "cancellation-reason-storage/cancellation-reasons", valueJsonPath = "$.cancellationReasons.*.id", labelJsonPath = "$.cancellationReasons.*.name" }
