@@ -8,6 +8,7 @@
 * Fix slow `anonymization-candidates` query for library policy users (CIRCSTORE-690)
 * Add interface `loan-anonymization-preference-storage` 1.0 to replace the stored loan anonymization preferences, used by the nightly resync of mod-circulation (CIRC-2699)
 * Add interface `bulk-renewal-job-storage` 1.0 with the bulk renewal job entity, supporting CRUD, CQL queries and optimistic locking (CIRCSTORE-678)
+* Add notice format `None` to scheduled notices, `templateId` is only required for other formats, bump interface `scheduled-notice-storage` to 0.7 (CIRCSTORE-694)
 
 
 ## 17.5.0 2026-04-14
