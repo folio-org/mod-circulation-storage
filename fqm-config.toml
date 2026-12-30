@@ -11,6 +11,10 @@ table = "request"
 name = "actual_cost_record"
 table = "actual_cost_record"
 
+[[sources]]
+name = "cancellation_reason"
+table = "cancellation_reason"
+
 [[entityTypes]]
 name = "actual_cost_record"
 private = true
@@ -53,3 +57,76 @@ x-fqm-joins-to-raw = [
   { targetId = "bb058933-cd06-4539-bd3a-6f248ff98ee2", targetField = "id", direction = "left", type = "equality-cast-uuid" },
   { targetId = "f2615ea6-450b-425d-804d-6a495afd9308", targetField = "id", direction = "left", type = "equality-cast-uuid" },
 ]
+
+# ---------------------------------------------------------------------------
+# Request (public) — MODFQMMGR-1091 / CIRCSTORE-687
+# ---------------------------------------------------------------------------
+[[entityTypes]]
+name = "request"
+source = "request"
+schema = "./ramls/request.json"
+sort = ["id", "ASC"]
+permissions = ["circulation-storage.requests.collection.get"]
+includeJsonbField = true
+fieldExclusions = [
+  # deprecated patron-group snapshots (requester.patronGroup / proxy.patronGroup)
+  "requester_patron_group",
+  "proxy_patron_group",
+  # fields excluded by the approved Request field matrix (CIRCSTORE-686)
+  "ecs_request_phase",
+  "cancelled_by_user_id",
+  "delivery_address_type_id",
+  "print_details_print_count",
+  "print_details_requester_id",
+  "print_details_is_printed",
+  "print_details_print_event_date",
+  "awaiting_pickup_request_closed_date",
+  "search_index_shelving_order",
+  "is_dcb_re_request_cancellation",
+]
+
+# Visibility, essential flags and joins for this module's own fields are annotated directly in
+# ramls/request.json and ramls/request-search-index.json via x-fqm-* properties.
+# The audit user fields below come from the shared raml-util metadata schema, which we cannot annotate here.
+[entityTypes.fieldOverrides.metadata_created_by_user_id]
+x-fqm-visibility = "hidden"
+# f2615ea6... = simple_FOLIO_user
+x-fqm-joins-to-raw = [
+  { targetId = "f2615ea6-450b-425d-804d-6a495afd9308", targetField = "id", direction = "left", type = "equality-cast-uuid" },
+]
+
+[entityTypes.fieldOverrides.metadata_updated_by_user_id]
+x-fqm-visibility = "hidden"
+x-fqm-joins-to-raw = [
+  { targetId = "f2615ea6-450b-425d-804d-6a495afd9308", targetField = "id", direction = "left", type = "equality-cast-uuid" },
+]
+
+# ---------------------------------------------------------------------------
+# Cancellation reason (private / supporting) — joined from Request
+# ---------------------------------------------------------------------------
+[[entityTypes]]
+name = "cancellation_reason"
+private = true
+source = "cancellation_reason"
+schema = "./ramls/cancellation-reason.json"
+sort = ["id", "ASC"]
+permissions = ["circulation-storage.cancellation-reasons.collection.get"]
+includeJsonbField = true
+# only id and name are exposed (CIRCSTORE-686); essential fields are annotated in ramls/cancellation-reason.json
+fieldExclusions = [
+  "description",
+  "public_description",
+  "requires_additional_information",
+  "source",
+  "metadata_created_date",
+  "metadata_created_by_user_id",
+  "metadata_created_by_username",
+  "metadata_updated_date",
+  "metadata_updated_by_user_id",
+  "metadata_updated_by_username",
+]
+
+# dropdown of available cancellation reason names when filtering Requests
+[entityTypes.fieldOverrides.name]
+x-fqm-id-column-name = "id"
+x-fqm-value-source-api = { path = "cancellation-reason-storage/cancellation-reasons", valueJsonPath = "$.cancellationReasons.*.id", labelJsonPath = "$.cancellationReasons.*.name" }
